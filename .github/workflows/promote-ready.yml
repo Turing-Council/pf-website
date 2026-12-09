@@ -1,0 +1,42 @@
+name: Promote issues to Ready
+
+# Keeps the project board's Ready column filled with issues that can be picked up now.
+# Rules and settings: .github/scripts/promote-ready.mjs
+
+on:
+  issues:
+    types: [closed, reopened, labeled, unlabeled]
+  schedule:
+    - cron: '17 4 * * *' # nightly, catches blocked-by changes (they don't trigger an event)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only log what would move'
+        type: boolean
+        default: true
+      max_ready:
+        description: 'Maximum number of issues in Ready'
+        default: '15'
+
+concurrency:
+  group: promote-ready
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node .github/scripts/promote-ready.mjs
+        env:
+          PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run || 'false' }}
+          MAX_READY: ${{ inputs.max_ready || '15' }}
