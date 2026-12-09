@@ -1,304 +1,287 @@
-# Payload Website Template
+# PF Website
 
-This is the official [Payload Website Template](https://github.com/payloadcms/payload/blob/3.x/templates/website). Use it to power websites, blogs, or portfolios from small to enterprise. This repo includes a fully-working backend, enterprise-grade admin panel, and a beautifully designed, production-ready website.
+Public website and council dashboard for PF, built as one Next.js application
+with Payload CMS and PostgreSQL.
 
-This template is right for you if you are working on:
+- **Public website** (`/`): content managed by PF staff in the CMS. Pages are
+  composed from predefined blocks, news posts are written in the admin panel.
+- **Council dashboard** (`/council`): internal application where each council
+  manages its own events, finances and members. PF finance and FAKU have their
+  own review views.
+- **CMS admin** (`/admin`): Payload admin panel for website content and
+  technical administration.
 
-- A personal or enterprise-grade website, blog, or portfolio
-- A content publishing platform with a fully featured publication workflow
-- Exploring the capabilities of Payload
+Both areas share one database, one login and one deployment.
 
-Core features:
+> Status: scaffolded from the Payload `website` template. The folder structure
+> below is the target structure; see [Roadmap](#roadmap) for what is built.
 
-- [Pre-configured Payload Config](#how-it-works)
-- [Authentication](#users-authentication)
-- [Access Control](#access-control)
-- [Layout Builder](#layout-builder)
-- [Draft Preview](#draft-preview)
-- [Live Preview](#live-preview)
-- [On-demand Revalidation](#on-demand-revalidation)
-- [SEO](#seo)
-- [Search](#search)
-- [Redirects](#redirects)
-- [Jobs and Scheduled Publishing](#jobs-and-scheduled-publish)
-- [Website](#website)
+## Tech stack
 
-## Quick Start
+| Area | Technology |
+|---|---|
+| Framework | Next.js (App Router), TypeScript (strict) |
+| CMS and data layer | Payload CMS (embedded in the Next.js app) |
+| Database | PostgreSQL |
+| UI | Tailwind CSS, shadcn/ui |
+| Validation | Zod |
+| Package manager | pnpm |
 
-To spin up this example locally, follow these steps:
+## Quick start
 
-### Clone
-
-If you have not done so already, you need to have standalone copy of this repo on your machine. If you've already cloned this repo, skip to [Development](#development).
-
-Use the `create-payload-app` CLI to clone this template directly to your machine:
+Requirements: Node.js (see the version range in the Payload docs), pnpm and
+Docker (for local PostgreSQL).
 
 ```bash
-pnpx create-payload-app my-project -t website
+git clone <repo-url> pf-website && cd pf-website
+cp .env.example .env          # then fill in the values
+docker-compose up -d          # local PostgreSQL
+pnpm install
+pnpm dev
 ```
 
-### Development
-
-1. First [clone the repo](#clone) if you have not done so already
-1. `cd my-project && cp .env.example .env` to copy the example environment variables
-1. `pnpm install && pnpm dev` to install dependencies and start the dev server
-1. open `http://localhost:3000` to open the app in your browser
-
-That's it! Changes made in `./src` will be reflected in your app. Follow the on-screen instructions to login and create your first admin user. Then check out [Production](#production) once you're ready to build and serve your app, and [Deployment](#deployment) when you're ready to go live.
-
-## How it works
-
-The Payload config is tailored specifically to the needs of most websites. It is pre-configured in the following ways:
-
-### Collections
-
-See the [Collections](https://payloadcms.com/docs/configuration/collections) docs for details on how to extend this functionality.
-
-- #### Users (Authentication)
-
-  Users are auth-enabled collections that have access to the admin panel and unpublished content. See [Access Control](#access-control) for more details.
-
-  For additional help, see the official [Auth Example](https://github.com/payloadcms/payload/tree/3.x/examples/auth) or the [Authentication](https://payloadcms.com/docs/authentication/overview#authentication-overview) docs.
-
-- #### Posts
-
-  Posts are used to generate blog posts, news articles, or any other type of content that is published over time. All posts are layout builder enabled so you can generate unique layouts for each post using layout-building blocks, see [Layout Builder](#layout-builder) for more details. Posts are also draft-enabled so you can preview them before publishing them to your website, see [Draft Preview](#draft-preview) for more details.
-
-- #### Pages
-
-  All pages are layout builder enabled so you can generate unique layouts for each page using layout-building blocks, see [Layout Builder](#layout-builder) for more details. Pages are also draft-enabled so you can preview them before publishing them to your website, see [Draft Preview](#draft-preview) for more details.
-
-- #### Media
-
-  This is the uploads enabled collection used by pages, posts, and projects to contain media like images, videos, downloads, and other assets. It features pre-configured sizes, focal point and manual resizing to help you manage your pictures.
-
-- #### Categories
-
-  A taxonomy used to group posts together. Categories can be nested inside of one another, for example "News > Technology". See the official [Payload Nested Docs Plugin](https://payloadcms.com/docs/plugins/nested-docs) for more details.
-
-### Globals
-
-See the [Globals](https://payloadcms.com/docs/configuration/globals) docs for details on how to extend this functionality.
-
-- `Header`
-
-  The data required by the header on your front-end like nav links.
-
-- `Footer`
-
-  Same as above but for the footer of your site.
-
-## Access control
-
-Basic access control is setup to limit access to various content based based on publishing status.
-
-- `users`: Users can access the admin panel and create or edit content.
-- `posts`: Everyone can access published posts, but only users can create, update, or delete them.
-- `pages`: Everyone can access published pages, but only users can create, update, or delete them.
-
-For more details on how to extend this functionality, see the [Payload Access Control](https://payloadcms.com/docs/access-control/overview#access-control) docs.
-
-## Layout Builder
-
-Create unique page layouts for any type of content using a powerful layout builder. This template comes pre-configured with the following layout building blocks:
-
-- Hero
-- Content
-- Media
-- Call To Action
-- Archive
-
-Each block is fully designed and built into the front-end website that comes with this template. See [Website](#website) for more details.
-
-## Lexical editor
-
-A deep editorial experience that allows complete freedom to focus just on writing content without breaking out of the flow with support for Payload blocks, media, links and other features provided out of the box. See [Lexical](https://payloadcms.com/docs/rich-text/overview) docs.
-
-## Draft Preview
-
-All posts and pages are draft-enabled so you can preview them before publishing them to your website. To do this, these collections use [Versions](https://payloadcms.com/docs/configuration/collections#versions) with `drafts` set to `true`. This means that when you create a new post, project, or page, it will be saved as a draft and will not be visible on your website until you publish it. This also means that you can preview your draft before publishing it to your website. To do this, we automatically format a custom URL which redirects to your front-end to securely fetch the draft version of your content.
-
-Since the front-end of this template is statically generated, this also means that pages, posts, and projects will need to be regenerated as changes are made to published documents. To do this, we use an `afterChange` hook to regenerate the front-end when a document has changed and its `_status` is `published`.
-
-For more details on how to extend this functionality, see the official [Draft Preview Example](https://github.com/payloadcms/payload/tree/3.x/examples/draft-preview).
-
-## Live preview
-
-In addition to draft previews you can also enable live preview to view your end resulting page as you're editing content with full support for SSR rendering. See [Live preview docs](https://payloadcms.com/docs/live-preview/overview) for more details.
-
-## On-demand Revalidation
-
-We've added hooks to collections and globals so that all of your pages, posts, footer, or header changes will automatically be updated in the frontend via on-demand revalidation supported by Nextjs.
-
-> Note: if an image has been changed, for example it's been cropped, you will need to republish the page it's used on in order to be able to revalidate the Nextjs image cache.
-
-## SEO
-
-This template comes pre-configured with the official [Payload SEO Plugin](https://payloadcms.com/docs/plugins/seo) for complete SEO control from the admin panel. All SEO data is fully integrated into the front-end website that comes with this template. See [Website](#website) for more details.
-
-## Search
-
-This template also pre-configured with the official [Payload Search Plugin](https://payloadcms.com/docs/plugins/search) to showcase how SSR search features can easily be implemented into Next.js with Payload. See [Website](#website) for more details.
-
-## Redirects
-
-If you are migrating an existing site or moving content to a new URL, you can use the `redirects` collection to create a proper redirect from old URLs to new ones. This will ensure that proper request status codes are returned to search engines and that your users are not left with a broken link. This template comes pre-configured with the official [Payload Redirects Plugin](https://payloadcms.com/docs/plugins/redirects) for complete redirect control from the admin panel. All redirects are fully integrated into the front-end website that comes with this template. See [Website](#website) for more details.
-
-## Jobs and Scheduled Publish
-
-We have configured [Scheduled Publish](https://payloadcms.com/docs/versions/drafts#scheduled-publish) which uses the [jobs queue](https://payloadcms.com/docs/jobs-queue/jobs) in order to publish or unpublish your content on a scheduled time. The tasks are run on a cron schedule and can also be run as a separate instance if needed.
-
-> Note: When deployed on Vercel, depending on the plan tier, you may be limited to daily cron only.
-
-## Website
-
-This template includes a beautifully designed, production-ready front-end built with the [Next.js App Router](https://nextjs.org), served right alongside your Payload app in a instance. This makes it so that you can deploy both your backend and website where you need it.
-
-Core features:
-
-- [Next.js App Router](https://nextjs.org)
-- [TypeScript](https://www.typescriptlang.org)
-- [React Hook Form](https://react-hook-form.com)
-- [Payload Admin Bar](https://github.com/payloadcms/payload/tree/3.x/packages/admin-bar)
-- [TailwindCSS styling](https://tailwindcss.com/)
-- [shadcn/ui components](https://ui.shadcn.com/)
-- User Accounts and Authentication
-- Fully featured blog
-- Publication workflow
-- Dark mode
-- Pre-made layout building blocks
-- SEO
-- Search
-- Redirects
-- Live preview
-
-### Cache
-
-Although Next.js includes a robust set of caching strategies out of the box, Payload Cloud proxies and caches all files through Cloudflare using the [Official Cloud Plugin](https://www.npmjs.com/package/@payloadcms/payload-cloud). This means that Next.js caching is not needed and is disabled by default. If you are hosting your app outside of Payload Cloud, you can easily reenable the Next.js caching mechanisms by removing the `no-store` directive from all fetch requests in `./src/app/_api` and then removing all instances of `export const dynamic = 'force-dynamic'` from pages files, such as `./src/app/(pages)/[slug]/page.tsx`. For more details, see the official [Next.js Caching Docs](https://nextjs.org/docs/app/building-your-application/caching).
-
-## Development
-
-To spin up this example locally, follow the [Quick Start](#quick-start). Then [Seed](#seed) the database with a few pages, posts, and projects.
-
-### Working with Postgres
-
-Postgres and other SQL-based databases follow a strict schema for managing your data. In comparison to our MongoDB adapter, this means that there's a few extra steps to working with Postgres.
-
-Note that often times when making big schema changes you can run the risk of losing data if you're not manually migrating it.
-
-#### Local development
-
-Ideally we recommend running a local copy of your database so that schema updates are as fast as possible. By default the Postgres adapter has `push: true` for development environments. This will let you add, modify and remove fields and collections without needing to run any data migrations.
-
-If your database is pointed to production you will want to set `push: false` otherwise you will risk losing data or having your migrations out of sync.
-
-#### Migrations
-
-[Migrations](https://payloadcms.com/docs/database/migrations) are essentially SQL code versions that keeps track of your schema. When deploy with Postgres you will need to make sure you create and then run your migrations.
-
-Locally create a migration
+Open `http://localhost:3000`. Go to `http://localhost:3000/admin` and follow the
+on-screen instructions to create the first admin user.
+
+### Environment variables
+
+See `.env.example`. The important ones:
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` / `POSTGRES_URL` | PostgreSQL connection string (use the name from `.env.example`) |
+| `PAYLOAD_SECRET` | secret used to sign tokens, long random string |
+| `PREVIEW_SECRET` | secret for draft and live preview |
+| `NEXT_PUBLIC_SERVER_URL` | public URL of the app |
+
+Never commit `.env`. Only variables prefixed with `NEXT_PUBLIC_` reach the
+browser.
+
+### Seed data
+
+The admin dashboard has a "Seed database" button that fills the app with demo
+pages and posts. **Seeding is destructive: it drops the current database.** Use
+it only on a fresh local database, never on shared or production data.
+
+## Architecture
+
+One application (modular monolith) with two clearly separated areas.
+
+```
+PUBLIC WEBSITE                COUNCIL DASHBOARD            CONTENT EDITORS
+(site/, CMS blocks)           (council/, hard-coded app)   (/admin)
+       |                              |                         |
+  read from Payload          Server Actions -> services    Payload admin
+       |                              |                         |
+       +--------------------- Payload (collections, auth, access) ---------+
+                                      |
+                              PostgreSQL + file storage
+```
+
+### What Payload does and what we write
+
+| Payload provides | We write |
+|---|---|
+| Tables and migrations from collections | the data model (collections) |
+| Authentication and users | roles and membership rules |
+| Access control mechanism | the actual permission rules |
+| File uploads, admin panel, REST API | dashboard pages and forms |
+| Drafts, versions, live preview | blocks (design and fields) |
+| | business logic (services) and integrations |
+
+Payload Local API acts as the data access layer, so there is **no repository
+layer** by default. Add one only for complex queries reused in several places.
+
+### Data flow
+
+```
+Public page:      (site) page -> Payload -> PostgreSQL
+Dashboard read:   page -> service -> Payload -> PostgreSQL
+Dashboard write:  ui component -> Server Action -> service -> Payload -> PostgreSQL
+Content editing:  /admin -> Payload -> PostgreSQL
+```
+
+- **Server Actions** are thin "controllers": get the current user, call a
+  service, revalidate the page.
+- **Services** hold the business rules and permission checks.
+- Simple CRUD without business rules may go straight through Payload with
+  access rules in place.
+
+## Project structure
+
+```
+src/
+├─ app/                              # Next.js routing only, keep files thin
+│  ├─ (site)/                        # public website
+│  │  ├─ [[...slug]]/page.tsx        # renders CMS pages from blocks
+│  │  └─ posts/                      # news list and single post
+│  ├─ (council)/council/             # dashboard
+│  │  ├─ login/page.tsx
+│  │  └─ (protected)/                # layout with session check and sidebar
+│  │     ├─ events/  funding/  finance/  bookings/  members/
+│  ├─ (payload)/                     # Payload admin and API (generated, do not edit)
+│  └─ api/                           # only webhooks and external callers
+│
+├─ site/                             # public website code
+│  ├─ blocks/<Block>/                # config.ts (Payload schema) + Component.tsx
+│  ├─ components/                    # header, footer, layout
+│  └─ RenderBlocks.tsx               # maps block type -> React component
+│
+├─ council/                          # dashboard code, split by feature
+│  ├─ shared/ui/                     # components used by several features
+│  ├─ shared/server/                 # requireUser, requireRole, membership checks
+│  └─ <feature>/                     # funding, events, finance, members, bookings, email-requests
+│     ├─ ui/                         # FRONTEND client components ('use client')
+│     ├─ server/                     # BACKEND
+│     │  ├─ <feature>.actions.ts     # Server Actions ('use server')
+│     │  └─ <feature>.service.ts     # business rules ('server-only')
+│     ├─ <feature>.schema.ts         # Zod schemas shared by form and server
+│     └─ index.ts                    # public entry for other features
+│
+├─ collections/
+│  ├─ content/                       # Pages, Posts, Media, Categories
+│  └─ app/                           # Users, Councils, Memberships, Events, Funding...
+├─ globals/                          # Header, Footer
+├─ access/                           # reusable permission rules
+├─ ui/                               # shadcn/ui, shared by site and council
+├─ integrations/                     # bank, room booking system, email
+├─ lib/                              # small helpers
+├─ migrations/                       # database migrations, committed to git
+└─ payload.config.ts
+tests/                               # permissions (council A vs B), services
+```
+
+### Rules
+
+1. `site/` and `council/` never import from each other. Shared code goes to
+   `ui/` or `lib/`.
+2. Inside a feature, `ui/` may import from `server/` only Server Actions (and
+   types). `server/` never imports from `ui/`.
+3. Server files start with `import 'server-only'` (actions use `'use server'`).
+4. Features call each other only through their `index.ts`. It exports server
+   functions and types only; export client components separately. No circular
+   dependencies.
+5. Each feature owns its collections and writes only to them.
+6. Business logic lives in services, not in components, pages or actions.
+7. Move code to a shared folder only when at least two features need it.
+8. Create folders only when they are needed.
+
+## Domain model
+
+- PF has many **Councils**.
+- A user can belong to several councils. **Roles belong to the membership**
+  (user + council + roles), not to the user.
+- Global roles (`admin`, `pf_finance`, `faku`) are set only by admins.
+- Every council-owned record has a `council` relationship. **One council must
+  never see another council's data.**
+- Events are one shared collection: the dashboard creates them, the public
+  calendar block shows published ones.
+
+## Dashboard features
+
+| Feature | Notes |
+|---|---|
+| Overview | summary for the user's council |
+| Events | create and manage; registration through the app is optional |
+| Our page | council edits its public page content (via CMS) |
+| Account statement | view-only; councils never add or remove money |
+| Expenses and reimbursements | request, receipts, approval by PF finance |
+| Funding | councils apply for FAKU funding; FAKU reviews. Status flow with history |
+| Invoices | records and approval |
+| Bookings | planned integration with PF's room booking system |
+| Members and roles | assign roles per council |
+| Email requests | request a PF email address, handled manually at first |
+
+## Working with CMS content
+
+### Adding a block
+
+1. Create `src/site/blocks/<Name>/config.ts` with the fields editors can fill.
+2. Create `src/site/blocks/<Name>/Component.tsx` with the design.
+3. Add the block to the `layout` field of the `pages` collection.
+4. Map it in `src/site/RenderBlocks.tsx`.
+
+Editors add, reorder and fill blocks; they do not change block design. Expose
+choices (variant, background, alignment) as `select` fields only where the
+design allows them. Keep blocks free of business logic.
+
+### Rules for editors vs dashboard
+
+- Website content (pages, posts, media, header, footer) is edited in `/admin`.
+- Dashboard data (funding, expenses, members...) is edited only through the
+  dashboard, so business rules cannot be bypassed. Restrict it in `access`.
+
+## Security
+
+- Check authentication and permissions **on the server**. Hiding things in the
+  UI is not enough.
+- Payload REST and GraphQL bypass services, so **every collection needs correct
+  `access` rules**. Collections written only through services deny
+  create/update/delete over the API.
+- Payload Local API skips access rules by default. When reading on behalf of a
+  user, pass `user` and `overrideAccess: false`. Where a service checks
+  permissions itself, bypassing is fine.
+- Never trust a `councilId` from the browser; verify the user's membership.
+- Validate all input with Zod. Server Actions are public endpoints.
+- Money-related changes need an audit trail and protection against double
+  submission (transaction or conditional update).
+- Tests must prove that council A cannot read or change council B's data.
+
+## Database and migrations
+
+We work **code-first**: the schema is defined by collections, never changed by
+hand in the database.
 
 ```bash
-pnpm payload migrate:create
+# 1. edit a collection in src/collections
+pnpm payload generate:types     # TypeScript types
+pnpm payload migrate:create     # create a migration
+# 2. review the generated SQL in src/migrations
+pnpm payload migrate            # apply it
+# 3. commit the migration
 ```
 
-This creates the migration files you will need to push alongside with your new configuration.
+- Locally the Postgres adapter pushes schema changes automatically
+  (`push: true`). Never point a push-enabled environment at shared or
+  production data. For production and shared databases use `push: false` and
+  migrations only.
+- Renaming a field drops a column and creates a new one. Edit the migration to
+  keep the data (e.g. `RENAME COLUMN`).
+- Back up the database before running migrations in production.
+- The template generated about 66 tables. Unused template collections and
+  plugins (for example search or form builder, if unused) should be removed
+  before the first production migration.
 
-On the server after building and before running `pnpm start` you will want to run your migrations
+## Scripts
 
 ```bash
-pnpm payload migrate
+pnpm dev                        # development server
+pnpm build                      # production build
+pnpm start                      # serve the production build
+pnpm lint                       # ESLint
+pnpm payload generate:types     # regenerate payload-types.ts
+pnpm payload migrate:create     # create a migration
+pnpm payload migrate            # run pending migrations
 ```
 
-This command will check for any migrations that have not yet been run and try to run them and it will keep a record of migrations that have been run in the database.
+Run `lint`, `tsc --noEmit` and tests in CI. Do not merge on red.
 
-### Docker
+## Deployment
 
-Alternatively, you can use [Docker](https://www.docker.com) to spin up this template locally. To do so, follow these steps:
+The app is a Node.js server plus PostgreSQL, deployed together (for example in
+Docker on a VPS). Before deploying:
 
-1. Follow [steps 1 and 2 from above](#development), the docker-compose file will automatically use the `.env` file in your project root
-1. Next run `docker-compose up`
-1. Follow [steps 4 and 5 from above](#development) to login and create your first admin user
+1. Make sure `pnpm build` succeeds.
+2. Run `pnpm payload migrate` after the build and before `pnpm start`.
+3. Store uploaded files in object storage (not on a local disk) if the app runs
+   in containers.
+4. Set all environment variables, including `PAYLOAD_SECRET`.
 
-That's it! The Docker instance will help you get up and running quickly while also standardizing the development environment across your teams.
+Hosting is not decided yet.
 
-### Seed
+## Roadmap
 
-To seed the database with a few pages, posts, and projects you can click the 'seed database' link from the admin panel.
-
-The seed script will also create a demo user for demonstration purposes only:
-
-- Demo Author
-  - Email: `demo-author@payloadcms.com`
-  - Password: `password`
-
-> NOTICE: seeding the database is destructive because it drops your current database to populate a fresh one from the seed template. Only run this command if you are starting a new project or can afford to lose your current data.
-
-## Production
-
-To run Payload in production, you need to build and start the Admin panel. To do so, follow these steps:
-
-1. Invoke the `next build` script by running `pnpm build` or `npm run build` in your project root. This creates a `.next` directory with a production-ready admin bundle.
-1. Finally run `pnpm start` or `npm run start` to run Node in production and serve Payload from the `.build` directory.
-1. When you're ready to go live, see Deployment below for more details.
-
-### Deploying to Vercel
-
-This template can also be deployed to Vercel for free. You can get started by choosing the Vercel DB adapter during the setup of the template or by manually installing and configuring it:
-
-```bash
-pnpm add @payloadcms/db-vercel-postgres
-```
-
-```ts
-// payload.config.ts
-import { vercelPostgresAdapter } from '@payloadcms/db-vercel-postgres'
-
-export default buildConfig({
-  // ...
-  db: vercelPostgresAdapter({
-    pool: {
-      connectionString: process.env.POSTGRES_URL || '',
-    },
-  }),
-  // ...
-```
-
-We also support Vercel's blob storage:
-
-```bash
-pnpm add @payloadcms/storage-vercel-blob
-```
-
-```ts
-// payload.config.ts
-import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
-
-export default buildConfig({
-  // ...
-  plugins: [
-    vercelBlobStorage({
-      collections: {
-        [Media.slug]: true,
-      },
-      token: process.env.BLOB_READ_WRITE_TOKEN || '',
-    }),
-  ],
-  // ...
-```
-
-There is also a simplified [one click deploy](https://github.com/payloadcms/payload/tree/3.x/templates/with-vercel-postgres) to Vercel should you need it.
-
-### Self-hosting
-
-Before deploying your app, you need to:
-
-1. Ensure your app builds and serves in production. See [Production](#production) for more details.
-2. You can then deploy Payload as you would any other Node.js or Next.js application either directly on a VPS, DigitalOcean's Apps Platform, via Coolify or more. More guides coming soon.
-
-You can also deploy your app manually, check out the [deployment documentation](https://payloadcms.com/docs/production/deployment) for full details.
-
-## Questions
-
-If you have any issues or questions, reach out to us on [Discord](https://discord.com/invite/payload) or start a [GitHub discussion](https://github.com/payloadcms/payload/discussions).
-# pf-website
+1. Website with CMS, login, councils, members and roles
+2. Events (without registration first)
+3. Funding and reimbursements with approval
+4. Account statements, registrations and bookings, once integrations are clear

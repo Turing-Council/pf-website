@@ -1,16 +1,9 @@
-import { dirname } from 'path'
-import { fileURLToPath } from 'url'
-import { FlatCompat } from '@eslint/eslintrc'
-
-const __filename = fileURLToPath(import.meta.url)
-const __dirname = dirname(__filename)
-
-const compat = new FlatCompat({
-  baseDirectory: __dirname,
-})
+import nextVitals from 'eslint-config-next/core-web-vitals'
+import nextTs from 'eslint-config-next/typescript'
 
 const eslintConfig = [
-  ...compat.extends('next/core-web-vitals', 'next/typescript'),
+  ...nextVitals,
+  ...nextTs,
   {
     rules: {
       '@typescript-eslint/ban-ts-comment': 'warn',
@@ -26,6 +19,49 @@ const eslintConfig = [
           varsIgnorePattern: '^_',
           destructuredArrayIgnorePattern: '^_',
           caughtErrorsIgnorePattern: '^(_|ignore)',
+        },
+      ],
+    },
+  },
+  // New react-hooks rules shipped with eslint-config-next 16; the template code (theme providers,
+  // Card, Header) violates them. Keep as warnings until that code is reworked.
+  {
+    files: ['**/*.{js,jsx,mjs,ts,tsx,mts,cts}'],
+    rules: {
+      'react-hooks/refs': 'warn',
+      'react-hooks/set-state-in-effect': 'warn',
+    },
+  },
+  // Folder rules: the public site and the council dashboard never import from each other.
+  // Shared code goes to `src/ui`, `src/lib`, `src/access` or `src/collections`.
+  {
+    files: ['src/site/**/*.{ts,tsx}', 'src/app/(site)/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/council', '@/council/**', '**/council/**'],
+              message: 'site/ must not import from council/. Move shared code to ui/ or lib/.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/council/**/*.{ts,tsx}', 'src/app/(council)/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/site', '@/site/**', '**/site/**'],
+              message: 'council/ must not import from site/. Move shared code to ui/ or lib/.',
+            },
+          ],
         },
       ],
     },
