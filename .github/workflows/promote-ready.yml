@@ -15,8 +15,8 @@ on:
         type: boolean
         default: true
       max_ready:
-        description: 'Maximum number of issues in Ready'
-        default: '15'
+        description: 'Maximum number of issues in Ready (empty = no limit)'
+        default: ''
 
 concurrency:
   group: promote-ready
@@ -39,4 +39,4 @@ jobs:
         env:
           PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
           DRY_RUN: ${{ inputs.dry_run || 'false' }}
-          MAX_READY: ${{ inputs.max_ready || '15' }}
+          MAX_READY: ${{ inputs.max_ready || '' }}
