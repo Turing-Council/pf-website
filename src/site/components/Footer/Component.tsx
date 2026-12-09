@@ -2,7 +2,6 @@ import { getCachedGlobal } from '@/site/lib/getGlobals'
 import Link from 'next/link'
 import React from 'react'
 
-import { ThemeSelector } from '@/site/providers/Theme/ThemeSelector'
 import { CMSLink } from '@/site/components/Link'
 import { Logo } from '@/site/components/Logo/Logo'
 
@@ -19,7 +18,6 @@ export async function Footer() {
         </Link>
 
         <div className="flex flex-col-reverse items-start md:flex-row gap-4 md:items-center">
-          <ThemeSelector />
           <nav className="flex flex-col md:flex-row gap-4">
             {navItems.map(({ link }, i) => {
               return <CMSLink className="text-white" key={i} {...link} />

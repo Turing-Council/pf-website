@@ -8,8 +8,6 @@ import React from 'react'
 import { AdminBar } from '@/site/components/AdminBar'
 import { Footer } from '@/site/components/Footer/Component'
 import { Header } from '@/site/components/Header/Component'
-import { Providers } from '@/site/providers'
-import { InitTheme } from '@/site/providers/Theme/InitTheme'
 import { mergeOpenGraph } from '@/lib/mergeOpenGraph'
 import { draftMode } from 'next/headers'
 
@@ -20,24 +18,21 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { isEnabled } = await draftMode()
 
   return (
-    <html className={cn(GeistSans.variable, GeistMono.variable)} lang="en" suppressHydrationWarning>
+    <html className={cn(GeistSans.variable, GeistMono.variable)} lang="en">
       <head>
-        <InitTheme />
         <link href="/favicon.ico" rel="icon" sizes="32x32" />
         <link href="/favicon.svg" rel="icon" type="image/svg+xml" />
       </head>
       <body>
-        <Providers>
-          <AdminBar
-            adminBarProps={{
-              preview: isEnabled,
-            }}
-          />
+        <AdminBar
+          adminBarProps={{
+            preview: isEnabled,
+          }}
+        />
 
-          <Header />
-          {children}
-          <Footer />
-        </Providers>
+        <Header />
+        {children}
+        <Footer />
       </body>
     </html>
   )
