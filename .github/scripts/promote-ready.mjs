@@ -3,7 +3,8 @@
 // Run by .github/workflows/promote-ready.yml. Needs PROJECT_TOKEN with write access to the project.
 //
 // An issue is ready when it is open, in Backlog, labelled READY_LABEL, not labelled with any
-// SKIP_LABELS, and has no open blocked-by issues.
+// SKIP_LABELS, and has no open blocked-by issues. Ready is for development work only: no-code
+// tasks (writing, research) are tracked in their own board view.
 
 const {
   PROJECT_TOKEN,
@@ -14,7 +15,7 @@ const {
   BACKLOG = 'backlog',
   READY = 'ready',
   READY_LABEL = 'priority: P1',
-  SKIP_LABELS = 'epic,open question',
+  SKIP_LABELS = 'epic,open question,no code',
   MAX_READY = '15',
   DRY_RUN = 'false',
 } = process.env
@@ -132,9 +133,15 @@ const issues = items
 const labelsOf = (i) => i.content.labels.nodes.map((l) => l.name.toLowerCase())
 const inStatus = (i, o) => i.status?.name && same(i.status.name, o.name)
 
-// 1. Ready issues that became blocked go back to Backlog.
+// 1. Ready issues that got a skip label or became blocked go back to Backlog.
 let readyCount = 0
 for (const item of issues.filter((i) => inStatus(i, ready))) {
+  const skip = labelsOf(item).find((l) => skipLabels.includes(l))
+  if (skip) {
+    console.log(`#${item.content.number}: labelled "${skip}" -> Backlog`)
+    if (!dryRun) await setStatus(project, item.id, backlog.id)
+    continue
+  }
   const blockers = await openBlockers(item.content.number)
   if (blockers > 0) {
     console.log(`#${item.content.number}: blocked by ${blockers} open issue(s) -> Backlog`)
