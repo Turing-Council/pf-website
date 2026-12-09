@@ -16,7 +16,7 @@ const {
   READY = 'ready',
   READY_LABEL = 'priority: P1',
   SKIP_LABELS = 'epic,open question,no code',
-  MAX_READY = '15',
+  MAX_READY = '', // empty = no limit
   DRY_RUN = 'false',
 } = process.env
 
@@ -26,7 +26,7 @@ if (!PROJECT_TOKEN) {
 }
 
 const dryRun = DRY_RUN === 'true'
-const maxReady = Number(MAX_READY)
+const maxReady = MAX_READY ? Number(MAX_READY) : Infinity
 const skipLabels = SKIP_LABELS.split(',').map((l) => l.trim().toLowerCase())
 const same = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase()
 
@@ -151,7 +151,7 @@ for (const item of issues.filter((i) => inStatus(i, ready))) {
   }
 }
 
-// 2. Promote Backlog issues, oldest first, until Ready is full.
+// 2. Promote Backlog issues, oldest first (until Ready is full, if MAX_READY is set).
 const candidates = issues
   .filter((i) => inStatus(i, backlog))
   .filter((i) => labelsOf(i).includes(READY_LABEL.toLowerCase()))
